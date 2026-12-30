@@ -6,7 +6,7 @@
   const ticker = `<span>${line}<i aria-hidden="true"></i></span><span>${line}<i aria-hidden="true"></i></span>`;
   home.innerHTML = `<div class="home-ticker" aria-label="${line}"><div class="home-ticker-track"><div class="home-ticker-group">${ticker}</div><div class="home-ticker-group" aria-hidden="true">${ticker}</div></div></div>
     <div class="home-title"><h1>瓯江山水<br>诗路艺术展</h1><p lang="en">Endless<br>Mountains:<br>The Way<br>Toward<br>Poetry Vol. 6<br>The Poetic<br>Ou River</p></div>
-    <nav class="home-actions" aria-label="首页导航"><button type="button" class="home-map">导览地图</button><button type="button" class="home-info">展览信息</button></nav>
+    <nav class="home-actions" aria-label="首页导航"><button type="button" class="home-map">导览地图</button><button type="button" class="home-info">展览信息</button><button type="button" class="home-mobile">手机版</button></nav>
     <div class="home-gallery" aria-label="展览作品照片"><div class="home-gallery-track"></div></div>`;
   document.body.append(home);
   const back = document.createElement('button');
@@ -14,6 +14,10 @@
   document.body.append(back);
   const showMap = () => { home.classList.add('is-hidden'); back.hidden = false; };
   home.querySelector('.home-map').addEventListener('click', showMap);
+  home.querySelector('.home-mobile').addEventListener('click', showMap);
+  const tickerGroups = home.querySelectorAll('.home-ticker-group');
+  const fillTicker = () => { for (const group of tickerGroups) { while (group.scrollWidth < innerWidth + 100) group.insertAdjacentHTML('beforeend', ticker); } };
+  fillTicker(); window.addEventListener('resize', fillTicker);
   home.querySelector('.home-info').addEventListener('click', event => {
     const button = event.currentTarget;
     button.classList.remove('is-clicked'); void button.offsetWidth; button.classList.add('is-clicked');
