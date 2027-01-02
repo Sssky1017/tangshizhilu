@@ -57,8 +57,9 @@
     <section class="chapter-intro" aria-label="展厅介绍" hidden>
       <div class="intro-grid"><div class="intro-left"><div class="intro-kicker"></div><h2></h2><p class="intro-subtitle"></p><figure class="intro-art"><img alt=""><figcaption></figcaption></figure></div>
       <div class="intro-right"><div class="intro-theme"></div><blockquote><span></span><cite></cite></blockquote><div class="intro-body"></div><button class="intro-works" type="button">进入作品画廊 <span>＋</span></button></div></div></section>
-    <div class="gallery-detail" hidden><button type="button" class="gallery-detail-close">返回作品画廊 ×</button><button type="button" class="gallery-detail-prev" aria-label="上一张作品">‹</button><figure><img alt=""><div class="gallery-missing" hidden></div><figcaption class="gallery-artwork-info"></figcaption></figure><button type="button" class="gallery-detail-next" aria-label="下一张作品">›</button></div>`;
+    <div class="gallery-detail" hidden><button type="button" class="gallery-detail-close">返回作品画廊 ×</button><button type="button" class="gallery-detail-prev" aria-label="上一张作品">‹</button><div class="gallery-card-stage"></div><button type="button" class="gallery-detail-next" aria-label="下一张作品">›</button></div>`;
   document.body.append(gallery);
+  const galleryCard=ArtworkCard.mount(gallery.querySelector('.gallery-card-stage'));
   const deck=gallery.querySelector('.gallery-deck'),play=gallery.querySelector('.gallery-play'),progress=gallery.querySelector('.gallery-progress i'),detail=gallery.querySelector('.gallery-detail'),intro=gallery.querySelector('.chapter-intro');
   let currentHall='A',currentItems=[],deckPlaying=false,deckRAF=0,deckClock=0,deckPos=0,firstSet=null,detailIndex=0,detailWasPlaying=false;
   let sourceButton=null,savedHomeY=0,savedHomePlay=false,openingAnimation=null;
@@ -109,13 +110,11 @@
   function hideIntro(){intro.hidden=true;gallery.classList.remove('intro-mode');gallery.querySelector('.gallery-about').focus({preventScroll:true});galleryStart()}
   function openDetail(i,remember=true){
     if(!currentItems.length)return;if(remember){detailWasPlaying=deckPlaying;galleryPause()}
-    detailIndex=(i+currentItems.length)%currentItems.length;const r=currentItems[detailIndex],img=detail.querySelector('img');
-    const missing=detail.querySelector('.gallery-missing');img.hidden=!r.full;missing.hidden=Boolean(r.full);missing.textContent=info.get(r.id).imageStatus||'作品图像待补充';
-    img.alt=r.title||`作品 ${r.id}`;if(r.full){img.onerror=()=>{img.onerror=null;img.hidden=true;missing.hidden=false;missing.textContent='图像暂时无法加载'};img.src=fullSrc(r)}else img.removeAttribute('src');
-    const cap=detail.querySelector('figcaption');info.render(cap,r.id,`${detailIndex+1}/${currentItems.length}`);
-    detail.hidden=false;detail.querySelector('.gallery-detail-close').focus();
+    detailIndex=(i+currentItems.length)%currentItems.length;const r=currentItems[detailIndex];
+    detail.hidden=false;galleryCard.show({id:r.id,src:r.full?fullSrc(r):'',fallback:r.full?thumbSrc(r):'',alt:r.title,ratio:r.aspect,extra:`${detailIndex+1}/${currentItems.length}`});
+    detail.querySelector('.gallery-detail-close').focus();
   }
-  function closeDetail(){detail.hidden=true;detail.querySelector('img').removeAttribute('src');deck.focus({preventScroll:true});if(detailWasPlaying)galleryStart()}
+  function closeDetail(){detail.hidden=true;galleryCard.clear();deck.focus({preventScroll:true});if(detailWasPlaying)galleryStart()}
   function openHall(k,button,showAbout=false){
     if(gallery.open)return;sourceButton=button;savedHomeY=home.scrollTop;savedHomePlay=mode==='play';pause();
     const src=button.querySelector('img')||button.closest('.ink-photo')?.querySelector('img');const start=src?.getBoundingClientRect();
@@ -131,7 +130,7 @@
   gallery.querySelector('.gallery-close').addEventListener('click',()=>gallery.close());
   gallery.addEventListener('cancel',e=>{if(!detail.hidden){e.preventDefault();closeDetail()}else if(!intro.hidden){e.preventDefault();hideIntro()}});
   gallery.addEventListener('close',()=>{
-    galleryPause();openingAnimation?.cancel();openingAnimation=null;detail.hidden=true;intro.hidden=true;gallery.classList.remove('intro-mode');detail.querySelector('img').removeAttribute('src');deck.replaceChildren();firstSet=null;
+    galleryPause();openingAnimation?.cancel();openingAnimation=null;detail.hidden=true;intro.hidden=true;gallery.classList.remove('intro-mode');galleryCard.clear();deck.replaceChildren();firstSet=null;
     home.scrollTop=savedHomeY;sourceButton?.focus({preventScroll:true});sourceButton=null;
     if(savedHomePlay&&!home.classList.contains('is-hidden')&&!reduced.matches){mode='play';label();schedule()}
   });

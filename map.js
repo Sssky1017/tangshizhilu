@@ -19,34 +19,30 @@ addEventListener('resize',()=>{state.x=innerWidth/2;state.y=innerHeight/2;render
 const artworkDialog=document.createElement('dialog');
 artworkDialog.className='photo-dialog artwork-dialog';
 artworkDialog.setAttribute('aria-label','作品详情');
-artworkDialog.innerHTML='<div class="photo-toolbar"><button class="photo-close" aria-label="关闭">×</button></div><div class="photo-frame"><img alt="作品照片"><div class="photo-placeholder" hidden><span>作品图像</span><small>待补充</small></div></div><aside class="photo-info" aria-label="作品基本信息"></aside><div class="photo-nav"><button class="photo-prev">上一张</button><span></span><button class="photo-next">下一张</button></div>';
+artworkDialog.innerHTML='<div class="photo-toolbar"><button class="photo-close" aria-label="关闭">×</button></div><div class="photo-frame"></div><div class="photo-nav"><button class="photo-prev">上一张</button><span></span><button class="photo-next">下一张</button></div><div class="photo-zoom"><button type="button" aria-label="放大照片">＋</button><button type="button" aria-label="缩小照片">−</button><button type="button" aria-label="复位照片">⌾</button></div>';
 document.body.append(artworkDialog);
-const artworkPhoto=artworkDialog.querySelector('img'),artworkPanel=artworkDialog.querySelector('.photo-info'),artworkCounter=artworkDialog.querySelector('.photo-nav span'),artworkPlaceholder=artworkDialog.querySelector('.photo-placeholder');
+const artworkCard=ArtworkCard.mount(artworkDialog.querySelector('.photo-frame')),artworkCounter=artworkDialog.querySelector('.photo-nav span');
 let currentArtwork=null,artworkIndex=0;
 function displayArtwork(){
   const r=currentArtwork;if(!r)return;
   const image=r.images[artworkIndex],hasImage=Boolean(image);
-  artworkDialog.classList.toggle('no-artwork-image',!hasImage);
-  artworkPhoto.hidden=!hasImage;artworkPlaceholder.hidden=hasImage;
-  artworkPlaceholder.querySelector('small').textContent=r.imageStatus||'待补充';
-  ArtworkInfo.render(artworkPanel,r.id);
+  artworkDialog.querySelector('.photo-zoom').hidden=!hasImage;
   artworkDialog.querySelector('.photo-nav').hidden=r.images.length<2;
   artworkCounter.textContent=r.images.length>1?String(artworkIndex+1)+' / '+r.images.length:'';
-  if(hasImage){
-    artworkPhoto.alt=r.title+' · '+r.artist;
-    artworkPhoto.onerror=()=>{artworkPhoto.hidden=true;artworkPlaceholder.hidden=false;artworkPlaceholder.querySelector('small').textContent='图像暂时无法加载';artworkDialog.classList.add('no-artwork-image')};
-    artworkPhoto.src='./assets/works-hq/'+image;
-  }else artworkPhoto.removeAttribute('src');
+  artworkCard.show({id:r.id,src:hasImage?'./assets/works-hq/'+image:'',alt:r.title+' · '+r.artist});
 }
 function openArtwork(id){
   currentArtwork=ArtworkInfo.get(id);artworkIndex=0;
-  displayArtwork();if(!artworkDialog.open)artworkDialog.showModal();
+  if(!artworkDialog.open)artworkDialog.showModal();displayArtwork();
 }
 artworkDialog.querySelector('.photo-close').onclick=()=>artworkDialog.close();
 artworkDialog.querySelector('.photo-prev').onclick=()=>{if(currentArtwork?.images.length){artworkIndex=(artworkIndex+currentArtwork.images.length-1)%currentArtwork.images.length;displayArtwork()}};
 artworkDialog.querySelector('.photo-next').onclick=()=>{if(currentArtwork?.images.length){artworkIndex=(artworkIndex+1)%currentArtwork.images.length;displayArtwork()}};
+const zoomButtons=artworkDialog.querySelectorAll('.photo-zoom button');
+zoomButtons[0].onclick=()=>artworkCard.zoom(1.2);zoomButtons[1].onclick=()=>artworkCard.zoom(.83);zoomButtons[2].onclick=()=>artworkCard.reset();
+artworkDialog.addEventListener('wheel',event=>{if(artworkCard.flipped)return;event.preventDefault();artworkCard.zoom(event.deltaY<0?1.1:1/1.1)},{passive:false});
 artworkDialog.addEventListener('click',event=>{if(event.target===artworkDialog)artworkDialog.close()});
-artworkDialog.addEventListener('close',()=>{artworkPhoto.removeAttribute('src');const viewer=document.querySelector('#a1-viewer');if(viewer){viewer.focus();viewer.contentWindow?.focus();requestAnimationFrame(()=>{viewer.focus();viewer.contentWindow?.focus();viewer.contentWindow?.resumeWalkthrough?.()})}});
+artworkDialog.addEventListener('close',()=>{artworkCard.clear();const viewer=document.querySelector('#a1-viewer');if(viewer){viewer.focus();viewer.contentWindow?.focus();requestAnimationFrame(()=>{viewer.focus();viewer.contentWindow?.focus();viewer.contentWindow?.resumeWalkthrough?.()})}});
 function addArtworkPin(point){
   const id=String(Number(point.workId)),pin=document.createElement('button');
   pin.className='art-pin';pin.type='button';pin.dataset.id=id;pin.textContent=id;
@@ -68,4 +64,3 @@ addEventListener('message',event=>{
   if(event.data?.type==='close-a1')document.querySelector('#a1-viewer')?.remove();
   if(event.data?.type==='open-artwork'&&/^\d{1,3}$/.test(String(event.data.id)))openArtwork(event.data.id);
 });
-{const dialog=document.querySelector('.photo-dialog'),frame=dialog.querySelector('.photo-frame'),img=frame.querySelector('img');const card=document.createElement('div');card.className='photo-card';card.setAttribute('role','button');card.setAttribute('tabindex','0');card.setAttribute('aria-label','翻转照片');frame.append(card);card.append(img);const back=document.createElement('div');back.className='photo-back';card.append(back);const controls=document.createElement('div');controls.className='photo-zoom';controls.innerHTML='<button type="button" aria-label="放大照片">＋</button><button type="button" aria-label="缩小照片">−</button><button type="button" aria-label="复位照片">⌾</button>';dialog.append(controls);let scale=1,flipped=false;function apply(){card.style.setProperty('--photo-scale',scale);card.style.setProperty('--photo-flip',flipped?'180deg':'0deg')}function fit(){if(!img.naturalWidth||!img.naturalHeight)return;const ratio=Math.min(frame.clientWidth*.96/img.naturalWidth,frame.clientHeight*.96/img.naturalHeight,1);card.style.width=`${img.naturalWidth*ratio}px`;card.style.height=`${img.naturalHeight*ratio}px`}function resetPhoto(){scale=1;flipped=false;apply()}img.addEventListener('load',()=>{fit();resetPhoto()});addEventListener('resize',fit);card.addEventListener('click',event=>{event.stopPropagation();if(artworkDialog.classList.contains('no-artwork-image'))return;flipped=!flipped;if(flipped&&currentArtwork)ArtworkInfo.render(back,currentArtwork.id);apply()});card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();card.click()}});const buttons=controls.querySelectorAll('button');buttons[0].onclick=()=>{scale=Math.min(3,scale*1.2);apply()};buttons[1].onclick=()=>{scale=Math.max(.5,scale/1.2);apply()};buttons[2].onclick=resetPhoto;dialog.addEventListener('wheel',event=>{if(event.target.closest('.photo-info,.photo-back'))return;event.preventDefault();scale=Math.max(.5,Math.min(3,scale*(event.deltaY<0?1.1:1/1.1)));apply()},{passive:false});dialog.addEventListener('close',resetPhoto);dialog.querySelectorAll('.photo-nav button').forEach(button=>button.addEventListener('click',resetPhoto));}

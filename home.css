@@ -471,3 +471,45 @@ html,body{font-family:Arial,"Microsoft YaHei","PingFang SC",sans-serif;backgroun
  .artwork-dialog .photo-toolbar{top:10px;right:10px}
  .artwork-dialog .photo-nav{left:50vw;bottom:2vh}
 }
+
+/* V9 — a single art label in the middle of a reversible artwork card. */
+.artwork-card-stage{display:flex;align-items:center;justify-content:center;perspective:1600px;position:relative;min-width:0;min-height:0;padding:0;overflow:visible}
+.artwork-dialog .photo-frame.artwork-card-stage{position:absolute;inset:10vh 8vw;display:flex;pointer-events:none;overflow:visible}
+.artwork-dialog .photo-nav{left:50%;bottom:3vh}
+.artwork-dialog .photo-zoom[hidden]{display:none}
+.gallery-detail{background:#101b13fa;grid-template-columns:68px minmax(0,1fr) 68px;align-items:stretch;padding:7vh 4vw;gap:12px}
+.gallery-detail .artwork-card-stage{height:100%;width:100%;align-self:stretch}
+.gallery-detail-prev,.gallery-detail-next{align-self:center}
+.exhibit-card{position:relative;flex:none;display:block;transform-style:preserve-3d;transform:scale(var(--artwork-scale,1)) rotateY(0);transition:transform .52s cubic-bezier(.22,.75,.2,1);outline:0;pointer-events:auto;cursor:pointer}
+.exhibit-card.is-flipped{transform:scale(var(--artwork-scale,1)) rotateY(180deg)}
+.exhibit-card:focus-visible{outline:1px solid #89ff7c;outline-offset:5px}
+.exhibit-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-sizing:border-box;background:#19291e;box-shadow:0 18px 45px #0003;overflow:hidden}
+.exhibit-front{display:flex;align-items:center;justify-content:center}
+.exhibit-card .exhibit-front img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;box-shadow:none;animation:none;pointer-events:none;user-select:none}
+.exhibit-card .exhibit-front img[hidden],.exhibit-missing[hidden]{display:none}
+.exhibit-missing{height:100%;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:15px;color:#c5d0c1;letter-spacing:.12em}
+.exhibit-missing small{font-size:12px;color:#9fb69a}
+.exhibit-back{transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;padding:clamp(24px,4vw,68px);border:1px solid #89ff7c60;background:#1a291f;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.exhibit-label{width:100%;max-width:640px;text-align:center;margin:auto;color:#e9f0e6}
+.exhibit-label .artwork-kicker{font-size:11px;letter-spacing:.16em;margin:0 0 19px}
+.exhibit-label .artwork-title{font-family:var(--p-serif,"Songti SC",STSong,serif);font-size:clamp(22px,2.1vw,34px);font-weight:500;line-height:1.4;margin:0 0 10px;letter-spacing:.055em;text-align:center;color:#edf3ea}
+.exhibit-label .artwork-artist{font-size:clamp(13px,1.15vw,17px);font-weight:400;letter-spacing:.09em;margin:0 0 23px;color:#a5ff98}
+.exhibit-label .artwork-fields{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;font-size:clamp(12px,1vw,15px);line-height:1.65;margin:0;color:#e2ebdf}
+.exhibit-label .artwork-fields dt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.exhibit-label .artwork-fields dd{text-align:center;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.exhibit-label .artwork-entry+.artwork-entry{max-width:100%;margin:20px auto 0;padding-top:20px;border-top:1px solid #89ff7c30}
+.exhibit-flip{position:absolute;bottom:0;left:50%;transform:translateX(-50%);border:0!important;padding:8px 14px!important;background:transparent!important;color:#b1c7ae!important;font:400 11px/1.5 Arial,"Microsoft YaHei",sans-serif!important;letter-spacing:.12em;white-space:nowrap;pointer-events:auto;cursor:pointer}
+.exhibit-flip:hover,.exhibit-flip:focus-visible{color:#a5ff98!important;outline:1px solid #89ff7c66}
+@media(max-width:800px){
+ .artwork-dialog .photo-frame.artwork-card-stage{inset:11vh 5vw}
+ .gallery-detail{grid-template-columns:24px minmax(0,1fr) 24px;padding:8vh 2vw;gap:3px}
+ .exhibit-back{padding:20px 18px}
+ .exhibit-label .artwork-kicker{font-size:10px;margin-bottom:14px}
+ .exhibit-label .artwork-title{font-size:22px;line-height:1.4;margin-bottom:9px}
+ .exhibit-label .artwork-artist{font-size:13px;margin-bottom:19px}
+ .exhibit-label .artwork-fields{font-size:12px;gap:6px}
+ .exhibit-label .artwork-entry+.artwork-entry{margin-top:15px;padding-top:15px}
+}
+@media(prefers-reduced-motion:reduce){.exhibit-card{transition:none}}
+
+.artwork-dialog:has(.exhibit-card.is-flipped) .photo-zoom{display:none}
