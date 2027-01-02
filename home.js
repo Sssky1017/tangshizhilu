@@ -39,10 +39,11 @@
   <section class="ink-scene ink-fourth" data-chapter="D" aria-label="新阳 · D 展厅"><div class="ink-ghost"></div><div class="ink-type">${chapterBlock('D')}</div>${photo('D')}${glyph('jin')}${verse('D')}</section>
   <section class="ink-info" id="ink-info"><h2>唐诗<br>之路<span>THE WAY TOWARD<br>POETRY VOL. 6</span></h2><div><p>青山行不尽——瓯江山水诗路艺术展</p><p class="info-place">2027.1.18 — 2.20<br>浙江展览馆 4、5、6 馆<br>杭州市拱墅区环城北路197号</p><div class="info-chapters">${chapters.map(k=>`<button type="button" data-hall-intro="${k}"><small>${hallMeta[k].num}</small><span>${hallMeta[k].name}</span><small>${hallMeta[k].theme}</small></button>`).join('')}</div><button class="home-map" type="button">进入数字导览地图</button></div></section>`;
   document.body.append(home);
+  document.getElementById("home-boot")?.remove();
   const back=document.createElement('button');back.className='home-return';back.type='button';back.textContent='返回首页';back.hidden=true;document.body.append(back);
-  const showMap=()=>{home.classList.add('is-hidden');home.inert=true;back.hidden=false;back.focus()};
+  const showMap=()=>{document.documentElement.dataset.view='map';home.classList.add('is-hidden');home.inert=true;back.hidden=false;back.focus()};
   home.querySelectorAll('.home-map,.home-mobile').forEach(b=>b.addEventListener('click',showMap));
-  back.addEventListener('click',()=>{home.classList.remove('is-hidden');home.inert=false;back.hidden=true;home.querySelector('.home-map').focus({preventScroll:true})});
+  back.addEventListener('click',()=>{home.classList.remove('is-hidden');home.inert=false;document.documentElement.dataset.view='home';back.hidden=true;home.querySelector('.home-map').focus({preventScroll:true})});
   const gallery=document.createElement('dialog');gallery.className='hall-gallery';
   gallery.setAttribute('aria-label','展厅作品画廊');
   gallery.innerHTML=`
