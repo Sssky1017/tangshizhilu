@@ -29,7 +29,7 @@
     <button type="button" class="cover-enter" data-cover-enter>开始探索 <span>↓</span></button>
   </section>`;
   home.innerHTML=`
-  <header class="home-top"><div class="home-brand"><em>6</em><span>唐诗之路艺术展<small>THE WAY TOWARD POETRY</small></span></div>${nav()}<nav class="home-actions" aria-label="首页导航"><button class="home-info" type="button">展览信息</button><button class="home-mobile" type="button">手机版</button><button class="home-map" type="button">导览地图</button></nav></header>
+  <header class="home-top"><div class="home-brand"><em>6</em><span>唐诗之路艺术展<small>THE WAY TOWARD POETRY</small></span></div>${nav()}<nav class="home-actions" aria-label="首页导航"><button class="home-info" type="button" aria-haspopup="dialog">展览介绍</button><button class="home-mobile" type="button">手机版</button><button class="home-map" type="button">导览地图</button></nav></header>
   ${opening}
   <section class="ink-scene ink-hero" data-chapter="A" aria-label="灵表 · A 展厅"><div class="ink-ghost"></div><div class="ink-type">${chapterBlock('A')}</div>
   ${photo('A')}${glyph('qing')}${glyph('shan')}${letters('Endless')}
@@ -37,12 +37,11 @@
   <section class="ink-scene ink-second" data-chapter="B" aria-label="妙物 · B 展厅"><div class="ink-ghost"></div><div class="ink-type">${chapterBlock('B')}</div>${photo('B')}${glyph('xing')}${verse('B')}</section>
   <section class="ink-scene ink-third" data-chapter="C" aria-label="洄沿 · C 展厅"><div class="ink-ghost"></div><div class="ink-type">${chapterBlock('C')}</div>${photo('C')}${glyph('bu')}${letters('River')}${verse('C')}</section>
   <section class="ink-scene ink-fourth" data-chapter="D" aria-label="新阳 · D 展厅"><div class="ink-ghost"></div><div class="ink-type">${chapterBlock('D')}</div>${photo('D')}${glyph('jin')}${verse('D')}</section>
-  <section class="ink-info" id="ink-info"><h2>唐诗<br>之路<span>THE WAY TOWARD<br>POETRY VOL. 6</span></h2><div><p>青山行不尽——瓯江山水诗路艺术展</p><p class="info-place">2027.1.18 — 2.20<br>浙江展览馆 4、5、6 馆<br>杭州市拱墅区环城北路197号</p><div class="info-chapters">${chapters.map(k=>`<button type="button" data-hall-intro="${k}"><small>${hallMeta[k].num}</small><span>${hallMeta[k].name}</span><small>${hallMeta[k].theme}</small></button>`).join('')}</div><button class="home-map" type="button">进入数字导览地图</button></div></section>`;
+  <section class="ink-info" id="ink-info"><h2>唐诗<br>之路<span>THE WAY TOWARD<br>POETRY VOL. 6</span></h2><div><p>青山行不尽——瓯江山水诗路艺术展</p><p class="info-place">2027.1.18 — 2.20<br>浙江展览馆 4、5、6 馆<br>杭州市拱墅区环城北路197号</p><div class="info-chapters">${chapters.map(k=>`<button type="button" data-hall-intro="${k}"><small>${hallMeta[k].num}</small><span>${hallMeta[k].name}</span><small>${hallMeta[k].theme}</small></button>`).join('')}</div><button class="home-map" type="button">进入数字导览地图</button> <button class="guide-info-entry" type="button" aria-haspopup="dialog">阅读展览介绍 ↗</button></div></section>`;
   document.body.append(home);
   const back=document.createElement('button');back.className='home-return';back.type='button';back.textContent='返回首页';back.hidden=true;document.body.append(back);
   const showMap=()=>{home.classList.add('is-hidden');home.inert=true;back.hidden=false;back.focus()};
   home.querySelectorAll('.home-map,.home-mobile').forEach(b=>b.addEventListener('click',showMap));
-  home.querySelector('.home-info').addEventListener('click',()=>home.querySelector('#ink-info').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
   back.addEventListener('click',()=>{home.classList.remove('is-hidden');home.inert=false;back.hidden=true;home.querySelector('.home-map').focus({preventScroll:true})});
   const gallery=document.createElement('dialog');gallery.className='hall-gallery';
   gallery.setAttribute('aria-label','展厅作品画廊');
@@ -365,7 +364,15 @@
     if(time>=end-.05||home.scrollTop>stops[4]+50){time=target=0;lastAutoScroll=0;home.scrollTop=0}
     mode='play';label();schedule();
   });
-  home.querySelector('.home-info').addEventListener('click',()=>takeControl());
+  const guide=ExhibitionGuide.mount(hallMeta,(key,button)=>openHall(key,button));
+  let guideTrigger=null,guideWasPlaying=false;
+  home.querySelectorAll('.home-info,.guide-info-entry').forEach(b=>b.addEventListener('click',()=>{
+    guideTrigger=b;guideWasPlaying=mode==='play';pause();guide.open();
+  }));
+  guide.element.addEventListener('close',()=>{
+    guideTrigger?.focus({preventScroll:true});guideTrigger=null;
+    if(guideWasPlaying&&!home.classList.contains('is-hidden')&&!reduced.matches){mode='play';label();schedule()}
+  });
   home.querySelectorAll('.home-map,.home-mobile').forEach(b=>b.addEventListener('click',()=>pause()));
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
   window.addEventListener('resize',()=>{needsLayout=true;schedule()});
