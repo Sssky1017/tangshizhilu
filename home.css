@@ -514,7 +514,9 @@ html,body{font-family:Arial,"Microsoft YaHei","PingFang SC",sans-serif;backgroun
 
 .artwork-dialog:has(.exhibit-card.is-flipped) .photo-zoom{display:none}
 
-/* V10: secondary entrance at the end of the original home journey. */
-.ink-info .guide-info-entry{margin:12px 0 0 10px;color:var(--p-green);border:1px solid #89ff7c78;background:transparent;padding:9px 14px;font:400 13px/1.4 "Microsoft YaHei",sans-serif;letter-spacing:.05em;cursor:pointer}
-.ink-info .guide-info-entry:hover{background:var(--p-green);color:var(--p-ink)}
-@media(max-width:720px){.ink-info .guide-info-entry{margin-left:0;display:block}}
+/* V11: exhibition overview belongs to the opening composition, not the end. */
+.home-experience .cover-overview{pointer-events:auto;display:inline-flex;align-items:center;justify-content:space-between;gap:24px;margin:16px 0 0;min-height:34px;padding:7px 12px;background:var(--p-ink);color:var(--p-green);border:1px solid #89ff7c78;font:400 12px/1.45 "Microsoft YaHei","PingFang SC",sans-serif;letter-spacing:.09em;cursor:pointer;white-space:nowrap}
+.home-experience .cover-overview:hover,.home-experience .cover-overview:focus-visible{background:var(--p-green);color:var(--p-ink)}
+.home-experience .cover-overview span{font-size:14px;line-height:1;}
+@media(max-width:800px){.home-experience .cover-overview{margin-top:10px;padding:5px 9px;font-size:11px;min-height:30px;gap:17px}}
+@media(min-width:801px) and (max-height:760px){.home-experience .cover-overview{margin-top:9px;min-height:30px;padding:5px 10px}}

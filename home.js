@@ -21,7 +21,7 @@
   const verse=k=>{const m=hallMeta[k];const q=m.quote.split('，');return `<div class="ink-caption chapter-verse"><p class="verse-lines">${esc(q[0])}<span class="verse-comma">，</span><br>${esc(q.slice(1).join('，'))}</p>${m.source?`<p class="verse-source">${m.source}</p>`:''}</div>`};
   const openingPhoto=(k,i)=>{const a=hallData[k][0];return `<figure class="cover-photo cover-photo-${i}" data-cover-photo="${i}"><img src="${thumbSrc(a)}" alt="${esc(a.artist+' '+a.title)}" decoding="async"><figcaption class="artwork-compact" title="${esc(labelText(a)+' · '+infoText(a))}"><span class="compact-title">${esc(labelText(a))}</span><span class="compact-meta">${esc(infoText(a))}</span></figcaption></figure>`};
   const opening=`<section class="ink-scene ink-cover" aria-label="总展开场" data-chapter="opening">
-    <div class="ink-ghost"></div><div class="cover-title"><p>唐诗之路艺术展 · 第六回</p><h1>瓯江山水<br>诗路艺术展</h1><div class="cover-english">The Poetic Ou River<small>THE WAY TOWARD POETRY · VOL. 6</small></div></div>
+    <div class="ink-ghost"></div><div class="cover-title"><p>唐诗之路艺术展 · 第六回</p><h1>瓯江山水<br>诗路艺术展</h1><div class="cover-english">The Poetic Ou River<small>THE WAY TOWARD POETRY · VOL. 6</small></div><button class="guide-info-entry cover-overview" type="button" aria-haspopup="dialog">展览总览 <span aria-hidden="true">↗</span></button></div>
     <div class="cover-mark" aria-hidden="true">06<span>THE WAY<br>TOWARD POETRY</span></div>
     ${openingPhoto('D',0)}${openingPhoto('B',1)}${openingPhoto('C',2)}
     ${['qing','shan','xing','bu','jin'].map(n=>glyph(n,'cover-')).join('')}
@@ -29,7 +29,7 @@
     <button type="button" class="cover-enter" data-cover-enter>开始探索 <span>↓</span></button>
   </section>`;
   home.innerHTML=`
-  <header class="home-top"><div class="home-brand"><em>6</em><span>唐诗之路艺术展<small>THE WAY TOWARD POETRY</small></span></div>${nav()}<nav class="home-actions" aria-label="首页导航"><button class="home-info" type="button" aria-haspopup="dialog">展览介绍</button><button class="home-mobile" type="button">手机版</button><button class="home-map" type="button">导览地图</button></nav></header>
+  <header class="home-top"><div class="home-brand"><em>6</em><span>唐诗之路艺术展<small>THE WAY TOWARD POETRY</small></span></div>${nav()}<nav class="home-actions" aria-label="首页导航"><button class="home-info" type="button" aria-haspopup="dialog">展览总览</button><button class="home-mobile" type="button">手机版</button><button class="home-map" type="button">导览地图</button></nav></header>
   ${opening}
   <section class="ink-scene ink-hero" data-chapter="A" aria-label="灵表 · A 展厅"><div class="ink-ghost"></div><div class="ink-type">${chapterBlock('A')}</div>
   ${photo('A')}${glyph('qing')}${glyph('shan')}${letters('Endless')}
@@ -37,7 +37,7 @@
   <section class="ink-scene ink-second" data-chapter="B" aria-label="妙物 · B 展厅"><div class="ink-ghost"></div><div class="ink-type">${chapterBlock('B')}</div>${photo('B')}${glyph('xing')}${verse('B')}</section>
   <section class="ink-scene ink-third" data-chapter="C" aria-label="洄沿 · C 展厅"><div class="ink-ghost"></div><div class="ink-type">${chapterBlock('C')}</div>${photo('C')}${glyph('bu')}${letters('River')}${verse('C')}</section>
   <section class="ink-scene ink-fourth" data-chapter="D" aria-label="新阳 · D 展厅"><div class="ink-ghost"></div><div class="ink-type">${chapterBlock('D')}</div>${photo('D')}${glyph('jin')}${verse('D')}</section>
-  <section class="ink-info" id="ink-info"><h2>唐诗<br>之路<span>THE WAY TOWARD<br>POETRY VOL. 6</span></h2><div><p>青山行不尽——瓯江山水诗路艺术展</p><p class="info-place">2027.1.18 — 2.20<br>浙江展览馆 4、5、6 馆<br>杭州市拱墅区环城北路197号</p><div class="info-chapters">${chapters.map(k=>`<button type="button" data-hall-intro="${k}"><small>${hallMeta[k].num}</small><span>${hallMeta[k].name}</span><small>${hallMeta[k].theme}</small></button>`).join('')}</div><button class="home-map" type="button">进入数字导览地图</button> <button class="guide-info-entry" type="button" aria-haspopup="dialog">阅读展览介绍 ↗</button></div></section>`;
+  <section class="ink-info" id="ink-info"><h2>唐诗<br>之路<span>THE WAY TOWARD<br>POETRY VOL. 6</span></h2><div><p>青山行不尽——瓯江山水诗路艺术展</p><p class="info-place">2027.1.18 — 2.20<br>浙江展览馆 4、5、6 馆<br>杭州市拱墅区环城北路197号</p><div class="info-chapters">${chapters.map(k=>`<button type="button" data-hall-intro="${k}"><small>${hallMeta[k].num}</small><span>${hallMeta[k].name}</span><small>${hallMeta[k].theme}</small></button>`).join('')}</div><button class="home-map" type="button">进入数字导览地图</button></div></section>`;
   document.body.append(home);
   const back=document.createElement('button');back.className='home-return';back.type='button';back.textContent='返回首页';back.hidden=true;document.body.append(back);
   const showMap=()=>{home.classList.add('is-hidden');home.inert=true;back.hidden=false;back.focus()};
