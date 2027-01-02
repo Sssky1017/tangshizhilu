@@ -4,19 +4,22 @@
   const chars = {qing:{n:'青',path:'M160 120 Q480 40 810 180 L230 320 Q610 330 790 420 L230 575 Q440 630 820 695 L200 810 Q520 880 860 950'},shan:{n:'山',path:'M190 150 Q230 420 120 660 Q350 910 490 550 Q570 250 790 170 Q830 510 700 850'},xing:{n:'行',path:'M570 70 Q680 90 790 280 Q800 560 550 820 L360 950 Q170 780 210 450 L280 80'},bu:{n:'不',path:'M120 220 Q410 40 870 165 Q400 360 180 690 Q500 470 820 750 L900 940'},jin:{n:'尽',path:'M200 100 Q530 15 840 280 L240 400 Q760 390 770 550 L170 730 Q600 680 840 910'}};
   function glyph(name,prefix=''){const d=chars[name],key=prefix+name,id='ink-mask-'+key;return `<div class="ink-glyph glyph-${key}" data-glyph="${key}" aria-hidden="true"><svg viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg"><defs><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><path class="ink-sweep" pathLength="1" d="${d.path}"/><rect class="ink-complete" width="1000" height="1000" fill="white"/></mask></defs><image href="${asset+name}.webp" width="1000" height="1000" preserveAspectRatio="xMidYMid meet" mask="url(#${id})"/></svg></div>`}
   const hallData=window.HALL_GALLERY_DATA||{};
+  const info=window.ArtworkInfo;
+  const labelText=r=>[r.artist,r.title].filter(Boolean).join(" · ");
+  const infoText=r=>[r.category,r.dimensions,r.year].filter(Boolean).join(" · ");
   const hallMeta={"A":{"num":"01","name":"灵表","sub":"A1 / A2","subtitle":"精神原乡的瓯江山水","theme":"精神与信仰","english":"SPIRIT & FAITH","quote":"心赏出石室山，表灵出江中孤屿","source":"","body":["立足中华文脉赓续溯源瓯江山水诗路文化，聚焦“历史文脉传承与现代社会发展的有机统一”，引出瓯江流域古老文化基因的当代转化发展主旨。","版块提取谢灵运山水诗中的空间坐标，重构“从自然地貌向审美客体”的视觉转换过程，以瓯江作为中国审美与自然哲学的视觉发源地，确立全展的视觉基调。"]},"B":{"num":"02","name":"妙物","sub":"B","subtitle":"造化物衍的瓯江山水","theme":"物质与技艺","english":"MATERIAL & CRAFT","quote":"妙物莫为赏，芳醑谁与伐","source":"","body":["历史经典产业中蕴含的深厚文化底蕴，是浙江文化的瑰宝。立足温州、丽水百工风物，聚焦文化遗产的“固本创新”，讲述瓯江文化传承发展中最物化、最具生活温度的篇章——物衍。","版块解构人、物与自然深度纠缠的地方造物系统，呈现文化遗产的活态生成与演化。","通过提取龙泉青瓷、青田石雕、黄杨木雕、瓯塑瓯窑等物料样本，建立从泥土烧制、物理雕刻到数字形态生成的非遗档案现体系，挖掘区域“历史经典产业+”典型案例，展现人与自然深度纠缠的地方造物智慧与非遗活化。"]},"C":{"num":"03","name":"洄沿","sub":"C1 / C2","subtitle":"经济人文的瓯江山水","theme":"经济与社会","english":"ECONOMY & SOCIETY","quote":"山行穷登顿，水涉尽洄沿","source":"《过始宁墅》","body":["立足区域经济社会发展中的人文经济发展，聚焦“文化+”创新，探索诠释“经世致用”思想对区域文化性格养成、经济社会模式发展的重要影响。","版块依托内陆古水路、古港和海丝之路航运数据等内容，绘制瓯江水运的实体流通网络图。","围绕“创新文化基因”，挖掘区域侨乡文化、海外浙商文化的创新因子，挖掘传统文化资源IP化实践，彰显水系作为瓯越经济社会大动脉的开放性，及其作为跨区域能量交换、海洋文明与社会拓扑网络的开放枢纽，展现区域文化与经济双向赋能。"]},"D":{"num":"04","name":"新阳","sub":"D","subtitle":"可游可居的瓯江山水","theme":"城市与生态","english":"CITY & ECOLOGY","quote":"初景革绪风，新阳改故阴。","source":"《登池上楼》","body":["立足历代山水诗中的瓯江意向，围绕新时代城市更新和历史文脉、人文地理、自然景观保护有机统一，展瓯江山水诗路“文化遗产”向当代“发展动能”转化的探索实践和城市日新。","版块汇集瓯江山水诗路的当代文旅与建筑案例，营造融合自然声景与实体空间设计的体验场域，将自然生态与当代都市网络折叠，聚焦“山水斗城”“千年商港 海丝名城”“秀山丽水活力城”等城市名片和区域标识，映射当代浙江文旅融合与未来生态人居的图景。"]}};
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const cachedThumbs=new Set(["image1.jpeg","image10.png","image100.png","image101.jpeg","image102.jpeg","image103.png","image104.png","image105.jpeg","image106.png","image107.png","image108.png","image109.jpeg","image110.jpeg","image111.jpeg","image112.jpeg","image113.png","image30.jpeg","image63.jpeg","image131.png"]);
   const thumbSrc=r=>window.PREVIEW_PHOTOS?.[r.full]||(cachedThumbs.has(r.full)?'./assets/gallery-thumbs/'+r.full+'.jpg':'./assets/works-hq/'+r.full);
   const fullSrc=r=>window.PREVIEW_PHOTOS?.[r.full]||'./assets/works-hq/'+r.full;
-  const hallCounts=k=>({works:new Set((hallData[k]||[]).map(r=>r.id)).size,photos:(hallData[k]||[]).length});
-  const photo=k=>{const a=hallData[k][0],c=hallCounts(k);return `<figure class="ink-photo"><button type="button" data-hall-open="${k}" aria-label="打开 ${hallMeta[k].name}作品画廊"><img src="${thumbSrc(a)}" alt="${esc(a.artist+' '+a.title)}" decoding="async" ${k==='A'?'fetchpriority="high"':'loading="lazy"'}></button><button type="button" class="hall-photo-upper" data-hall-open="${k}" aria-label="进入${hallMeta[k].name}作品画廊">作品画廊 <i>＋</i></button><figcaption><span>${esc(a.artist)} · ${esc(a.title)}</span><span>${a.id} / ${c.photos} 张图像</span></figcaption></figure>`};
+  const hallCounts=k=>({works:new Set((hallData[k]||[]).map(r=>r.id)).size,photos:(hallData[k]||[]).filter(r=>r.full).length});
+  const photo=k=>{const a=hallData[k][0],c=hallCounts(k);return `<figure class="ink-photo"><button type="button" data-hall-open="${k}" aria-label="打开 ${hallMeta[k].name}作品画廊"><img src="${thumbSrc(a)}" alt="${esc(a.artist+' '+a.title)}" decoding="async" ${k==='A'?'fetchpriority="high"':'loading="lazy"'}></button><button type="button" class="hall-photo-upper" data-hall-open="${k}" aria-label="进入${hallMeta[k].name}作品画廊">作品画廊 <i>＋</i></button><figcaption class="artwork-compact" title="${esc(labelText(a)+' · '+infoText(a))}"><span class="compact-title">${esc(labelText(a))}</span><span class="compact-meta">${esc(infoText(a))}</span></figcaption></figure>`};
   const letters=s=>`<div aria-hidden="true" class="ink-letter-column">${s.split('').map(c=>`<span>${c}</span>`).join('')}</div>`;
   const chapters=['A','B','C','D'];
   const nav=()=>`<nav class="chapter-nav" aria-label="展览章节"><button type="button" data-chapter-jump="opening"><span>00</span>开篇</button>${chapters.map(k=>`<button type="button" data-chapter-jump="${k}"><span>${hallMeta[k].num}</span>${hallMeta[k].name}</button>`).join('')}</nav>`;
   const chapterBlock=k=>{const m=hallMeta[k];return `<div class="chapter-heading"><p class="chapter-kicker"><span>${m.num} / 04</span><span>${m.sub} 展厅</span></p><h2>${m.name}</h2><p class="chapter-subtitle">${m.subtitle}</p><p class="chapter-theme">${m.theme}<small>${m.english}</small></p><button class="chapter-about" type="button" data-hall-intro="${k}">展厅介绍 <span>＋</span></button></div>`};
   const verse=k=>{const m=hallMeta[k];const q=m.quote.split('，');return `<div class="ink-caption chapter-verse"><p class="verse-lines">${esc(q[0])}<span class="verse-comma">，</span><br>${esc(q.slice(1).join('，'))}</p>${m.source?`<p class="verse-source">${m.source}</p>`:''}</div>`};
-  const openingPhoto=(k,i)=>{const a=hallData[k][0];return `<figure class="cover-photo cover-photo-${i}" data-cover-photo="${i}"><img src="${thumbSrc(a)}" alt="${esc(a.artist+' '+a.title)}" decoding="async"><figcaption>${esc(a.artist)} · ${esc(a.title)}</figcaption></figure>`};
+  const openingPhoto=(k,i)=>{const a=hallData[k][0];return `<figure class="cover-photo cover-photo-${i}" data-cover-photo="${i}"><img src="${thumbSrc(a)}" alt="${esc(a.artist+' '+a.title)}" decoding="async"><figcaption class="artwork-compact" title="${esc(labelText(a)+' · '+infoText(a))}"><span class="compact-title">${esc(labelText(a))}</span><span class="compact-meta">${esc(infoText(a))}</span></figcaption></figure>`};
   const opening=`<section class="ink-scene ink-cover" aria-label="总展开场" data-chapter="opening">
     <div class="ink-ghost"></div><div class="cover-title"><p>唐诗之路艺术展 · 第六回</p><h1>瓯江山水<br>诗路艺术展</h1><div class="cover-english">The Poetic Ou River<small>THE WAY TOWARD POETRY · VOL. 6</small></div></div>
     <div class="cover-mark" aria-hidden="true">06<span>THE WAY<br>TOWARD POETRY</span></div>
@@ -54,7 +57,7 @@
     <section class="chapter-intro" aria-label="展厅介绍" hidden>
       <div class="intro-grid"><div class="intro-left"><div class="intro-kicker"></div><h2></h2><p class="intro-subtitle"></p><figure class="intro-art"><img alt=""><figcaption></figcaption></figure></div>
       <div class="intro-right"><div class="intro-theme"></div><blockquote><span></span><cite></cite></blockquote><div class="intro-body"></div><button class="intro-works" type="button">进入作品画廊 <span>＋</span></button></div></div></section>
-    <div class="gallery-detail" hidden><button type="button" class="gallery-detail-close">返回作品画廊 ×</button><button type="button" class="gallery-detail-prev" aria-label="上一张作品">‹</button><figure><img alt=""><figcaption></figcaption></figure><button type="button" class="gallery-detail-next" aria-label="下一张作品">›</button></div>`;
+    <div class="gallery-detail" hidden><button type="button" class="gallery-detail-close">返回作品画廊 ×</button><button type="button" class="gallery-detail-prev" aria-label="上一张作品">‹</button><figure><img alt=""><div class="gallery-missing" hidden></div><figcaption class="gallery-artwork-info"></figcaption></figure><button type="button" class="gallery-detail-next" aria-label="下一张作品">›</button></div>`;
   document.body.append(gallery);
   const deck=gallery.querySelector('.gallery-deck'),play=gallery.querySelector('.gallery-play'),progress=gallery.querySelector('.gallery-progress i'),detail=gallery.querySelector('.gallery-detail'),intro=gallery.querySelector('.chapter-intro');
   let currentHall='A',currentItems=[],deckPlaying=false,deckRAF=0,deckClock=0,deckPos=0,firstSet=null,detailIndex=0,detailWasPlaying=false;
@@ -75,10 +78,11 @@
   function filmCard(r,i,duplicate){
     const f=document.createElement('figure');f.className='film-card';f.style.setProperty('--ratio',Math.min(2.1,Math.max(.56,r.aspect)));
     const b=document.createElement('button');b.type='button';b.className='film-frame';b.dataset.index=i;b.setAttribute('aria-label',`放大作品 ${r.id} ${r.title||''}`);if(duplicate)b.tabIndex=-1;
-    const img=document.createElement('img');img.alt=r.title||`作品 ${r.id}`;img.src=thumbSrc(r);img.loading=i<4&&!duplicate?'eager':'lazy';img.decoding='async';img.draggable=false;b.append(img);
+    if(r.full){const img=document.createElement('img');img.alt=r.title||`作品 ${r.id}`;img.src=thumbSrc(r);img.loading=i<4&&!duplicate?'eager':'lazy';img.decoding='async';img.draggable=false;b.append(img)}else{const placeholder=document.createElement('span');placeholder.className='film-missing';placeholder.textContent='O '+r.id+' · '+(info.get(r.id).imageStatus||'图像待补充');b.append(placeholder)}
     const cap=document.createElement('figcaption');const title=document.createElement('span');title.className='film-title';title.textContent=r.title||`作品 ${r.id}`;
-    const meta=document.createElement('span');meta.className='film-meta';meta.textContent=[r.artist,r.year,`${r.sub} / ${r.id}`].filter(Boolean).join(' · ');
-    cap.append(title,meta);f.append(b,cap);return f;
+    const meta=document.createElement('span');meta.className='film-meta';meta.textContent=[r.artist,r.year,`${r.sub} / O ${r.id}`].filter(Boolean).join(' · ');
+    const specs=document.createElement('span');specs.className='film-specs';specs.textContent=[r.category,r.dimensions].filter(Boolean).join(' · ');cap.title=labelText(r)+' · '+infoText(r);
+    cap.append(title,meta,specs);f.append(b,cap);return f;
   }
   function renderHall(k){
     galleryPause();currentHall=k;currentItems=hallData[k]||[];deck.replaceChildren();
@@ -98,7 +102,7 @@
     intro.querySelector('blockquote cite').textContent=m.source;
     intro.querySelector('.intro-body').replaceChildren(...m.body.map(str=>{const p=document.createElement('p');p.textContent=str;return p}));
     const im=intro.querySelector('img');im.src=thumbSrc(r);im.alt=r.title||m.name;
-    intro.querySelector('figcaption').textContent=[r.artist,r.title,r.year].filter(Boolean).join(' · ');
+    intro.querySelector('figcaption').textContent=labelText(r)+' · '+infoText(r);
     intro.hidden=false;gallery.classList.add('intro-mode');intro.scrollTop=0;
     intro.querySelector('.intro-works').focus({preventScroll:true});
   }
@@ -106,8 +110,9 @@
   function openDetail(i,remember=true){
     if(!currentItems.length)return;if(remember){detailWasPlaying=deckPlaying;galleryPause()}
     detailIndex=(i+currentItems.length)%currentItems.length;const r=currentItems[detailIndex],img=detail.querySelector('img');
-    img.alt=r.title||`作品 ${r.id}`;img.onerror=()=>{img.onerror=null;img.src=thumbSrc(r)};img.src=fullSrc(r);
-    const cap=detail.querySelector('figcaption');cap.textContent=[r.title||`作品 ${r.id}`,r.artist,r.year,r.category,`${r.sub} / ${r.id} · ${detailIndex+1}/${currentItems.length}`].filter(Boolean).join('　·　');
+    const missing=detail.querySelector('.gallery-missing');img.hidden=!r.full;missing.hidden=Boolean(r.full);missing.textContent=info.get(r.id).imageStatus||'作品图像待补充';
+    img.alt=r.title||`作品 ${r.id}`;if(r.full){img.onerror=()=>{img.onerror=null;img.hidden=true;missing.hidden=false;missing.textContent='图像暂时无法加载'};img.src=fullSrc(r)}else img.removeAttribute('src');
+    const cap=detail.querySelector('figcaption');info.render(cap,r.id,`${detailIndex+1}/${currentItems.length}`);
     detail.hidden=false;detail.querySelector('.gallery-detail-close').focus();
   }
   function closeDetail(){detail.hidden=true;detail.querySelector('img').removeAttribute('src');deck.focus({preventScroll:true});if(detailWasPlaying)galleryStart()}
